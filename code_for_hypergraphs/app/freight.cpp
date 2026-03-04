@@ -38,6 +38,12 @@
 #define MIN(A,B) (((A)<(B))?(A):(B))
 #define MAX(A,B) (((A)>(B))?(A):(B))
 
+std::string extract_name(const std::string &exe_path, const std::string& file_path){
+	std::string exe_name = exe_path.substr(exe_path.find_last_of("/") + 1);
+	std::string filename = file_path.substr(file_path.find_last_of("/") + 1);
+
+	return "_" + exe_name + "_" + filename + "_";
+}
 
 void initialize_onepass_partitioner(PartitionConfig & config, vertex_partitioning*& onepass_partitioner);
 
@@ -195,7 +201,7 @@ int main(int argn, char **argv) {
 	// write the partition to the disc 
 	std::stringstream filename;
 	if(!config.filename_output.compare("")) {
-		filename << "tmppartition" << config.k;
+		filename << "tmppartition" << extract_name(argv[0], argv[1]) << config.k;
 	} else {
 		filename << config.filename_output;
 	}
