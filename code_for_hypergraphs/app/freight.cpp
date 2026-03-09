@@ -201,7 +201,7 @@ int main(int argn, char **argv) {
 	// write the partition to the disc 
 	std::stringstream filename;
 	if(!config.filename_output.compare("")) {
-		filename << "tmppartition" << extract_name(argv[0], argv[1]) << config.k;
+		filename << "tmppartition" << extract_name(argv[0], argv[1]) << config.k << "_imb_" << config.imbalance;
 	} else {
 		filename << config.filename_output;
 	}
