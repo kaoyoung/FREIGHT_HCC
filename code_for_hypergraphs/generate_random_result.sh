@@ -22,7 +22,7 @@ for prefix in com_friend uk-2005 sk-2005 RHG1 RHG2; do
     for op in con cut; do
         for k in "${K_VALUES[@]}"; do
             for imb in "${IMBALANCE_VALUES[@]}"; do
-                touch "${prefix}_${op}_k${k}_imb${imb}"
+                touch "random_${prefix}_${op}_k${k}_imb${imb}"
             done
         done
     done
@@ -46,7 +46,7 @@ run_one_set () {
             echo "Running $op on $prefix with k=$k and imbalance=$imb..."
             
             # $imb_flag is left unquoted intentionally so Bash ignores it if it's empty
-            "$bin" "$input" --k="$k" $imb_flag > "${prefix}_${op}_k${k}_imb${imb}"
+            "$bin" "$input" --k="$k" $imb_flag > "random_${prefix}_${op}_k${k}_imb${imb}"
         done
     done
 }
