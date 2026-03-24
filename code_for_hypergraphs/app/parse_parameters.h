@@ -22,9 +22,6 @@ int parse_parameters(int argn, char **argv,
 
         const char *progname = argv[0];
 
-        partition_config.fennel_gamma = atoi(argv[5]);
-
-
         // Setup argtable parameters.
         struct arg_lit *help                                 = arg_lit0(NULL, "help","Print help.");
         struct arg_lit *edge_rating_tiebreaking              = arg_lit0(NULL, "edge_rating_tiebreaking","Enable random edgerating tiebreaking.");

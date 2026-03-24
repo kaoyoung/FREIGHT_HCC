@@ -80,6 +80,8 @@ int main(int argn, char **argv) {
                                         is_graph_weighted, 
                                         suppress_output, recursive); 
 
+		config.fennel_gamma = 2;
+
         if(ret_code) {
                 return 0;
         }
