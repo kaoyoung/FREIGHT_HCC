@@ -340,9 +340,9 @@ inline void vertex_partitioning::sample_neighborhood(PartitionID sample_count, N
 		/* PartitionID id_rand = random_functions::fastNextInt(n_neighbors); */
 		PartitionID id = neighbor_blocks[my_thread][id_rand];
 		auto& block = blocks[id];
-		// if (block.fully_loaded()) {
-		// 	continue;
-		// }
+		if (block.fully_loaded()) {
+			continue;
+		}
 		score = compute_score(block, my_thread);
 		if (score > best) { 
 			decision = id;

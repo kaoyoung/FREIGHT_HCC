@@ -34,10 +34,9 @@ run_one_set () {
    
 
     for k in "${K_VALUES[@]}"; do        
-            echo "Running $op on $prefix with k=$k ..."
+        echo "Running $op on $prefix with k=$k ..."
             
-            "$bin" "$input" --k="$k"  > "${prefix}_${op}_k${k}"
-        done
+        "$bin" "$input" --k="$k"  > "${prefix}_${op}_k${k}"
     done
 
 }
