@@ -1,114 +1,120 @@
-# FREIGHT: Fast stREamInG Hypergraph parTitioning
+# FREIGHT-HCC: FREIGHT with a Hard Capacity Constraint for Row-Net Hypergraphs
 
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FKaHIP%2FFREIGHT.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FKaHIP%2FFREIGHT?ref=badge_shield)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+This repository contains the code for my master's thesis at National Taiwan University:
 
+> Ming-Yang Kao. **A Study on the Weak Penalty Issue in Streaming Hypergraph Partitioning: Focusing on FREIGHT Algorithm and the Row-Net Model** (串流超圖分割中弱懲罰問題之研究：著重於 FREIGHT 演算法和 Row-Net 模型).
+> Master's thesis, Department of Computer Science and Information Engineering, National Taiwan University, 2026.
+> DOI: [10.6342/NTU202601724](https://doi.org/10.6342/NTU202601724) ·
+> [Full text](https://tdr.lib.ntu.edu.tw/handle/123456789/102680)
 
-FREIGHT is a streaming algorithm for hypergraph partitioning which is based on the widely-known graph-based algorithm Fennel.
-By using an efficient data structure, we make the overall running of FREIGHT linearly dependent on the pin-count of the hypergraph and the memory consumption linearly dependent on the numbers of nets and blocks.
-The results of our extensive experimentation showcase the promising performance of FREIGHT as a highly efficient and effective solution for streaming hypergraph partitioning. 
-Our algorithm demonstrates competitive running time with the Hashing  algorithm, with a difference of a maximum factor of four observed on three fourths of the instances.
-Significantly, our findings highlight the superiority of FREIGHT over all existing (buffered) streaming algorithms and even the in-memory algorithm HYPE, with respect to both cut-net and connectivity measures. 
-This indicates that our proposed algorithm is a promising hypergraph partitioning tool to tackle the challenge posed by large-scale and dynamic data processing.
+The code is a modified version of [FREIGHT](https://github.com/KaHIP/FREIGHT)
+by Kamal Eyubov, Marcelo Fonseca Faraj and Christian Schulz, which is released under the MIT License.
+All credit for the original algorithm and implementation goes to its authors.
 
+## Background
 
-This repository is associated with the following paper:
+The thesis proposes the **Hard Capacity Constraint (HCC)**: since the penalty term is
+small under the row-net model, it is removed from the evaluation function, and
+balance is enforced by a hard capacity limit on each block instead.
+The thesis also introduces a data structure that efficiently selects the block
+to which each incoming vertex is assigned.
+In experiments on six large-scale graph datasets, HCC reduces vertex assignment time
+with a small loss in partition quality.
 
- - "**FREIGHT: Fast Streaming Hypergraph Partitioning**", which has been published as a full paper at [SEA 2023](https://drops.dagstuhl.de/opus/volltexte/2023/18365). 
-This paper was the recipient of the SEA 2023 *best paper award*.
-Additionally, you can find a [technical report]( https://arxiv.org/pdf/2302.06259.pdf) and our SEA 2023 [slides](misc/talk_SEA_2023.pdf).
+The thesis also proposes **Pin-count based Scale Correction (PSC)**, which is not
+included in this repository. PSC can be reproduced with a small modification to the
+original FREIGHT code, as described in the thesis.
 
-If you publish results using our algorithms, please acknowledge our work by citing our paper:
+See the thesis for details.
 
-```
-@InProceedings{FREIGHT2023,
-  author ={Kamal Eyubov and Marcelo Fonseca Faraj and Christian Schulz},
-  title ={{FREIGHT: Fast Streaming Hypergraph Partitioning}},
-  booktitle ={21st International Symposium on Experimental Algorithms (SEA 2023)},
-  pages ={15:1--15:16},
-  series ={Leibniz International Proceedings in Informatics (LIPIcs)},
-  ISBN ={978-3-95977-279-2},
-  ISSN ={1868-8969},
-  year ={2023},
-  volume ={265},
-  editor ={Georgiadis, Loukas},
-  publisher ={Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
-  address ={Dagstuhl, Germany},
-  URL ={https://drops.dagstuhl.de/opus/volltexte/2023/18365},
-  URN ={urn:nbn:de:0030-drops-183657},
-  doi ={10.4230/LIPIcs.SEA.2023.15},
-}
-```
+## Changes from the original FREIGHT
 
-Detailed experimental results published in our paper are available [here](experimental_results/).
+This code is based on FREIGHT at commit 4800bb9 (March 2024). Changes made to the upstream repository after that commit (e.g. build-system updates, restreaming fixes, multipass speedups and the hMETIS converter) are not included here; see the upstream repository for the latest version of FREIGHT.
 
+Main modifications are in `code_for_hypergraphs/`:
 
-Repository Structure
------------
+| File | Change |
+|---|---|
+| `code_for_hypergraphs/lib/partition/onepass_partitioning/floating_block.h` | Removed the penalty term from the evaluation function |
+| `code_for_hypergraphs/lib/partition/onepass_partitioning/vertex_partitioning.h` | Implemented the hard capacity constraint |
 
-This repository contains the following folders:
+In particular:
 
- - [code_for_hypergraphs/](code_for_hypergraphs/) - source code of FREIGHT
- - [code_for_graphs/](code_for_graphs/) - source code of a version of FREIGHT optimized for graphs
- - [experimental_results/](experimental_results/) - folder containing full experimental results reported in the paper
+- `code_for_graphs/` is the original graph version of FREIGHT and does **not** include HCC.
+- `experimental_results/` and `misc/` contain the results and slides of the original
+  FREIGHT paper (SEA 2023), not the results of this thesis.
 
+## Building
 
-## Installation Notes
+Requirements (same as the original FREIGHT):
 
-### Requirements
+* C++17-ready compiler
+* CMake
+* [SCons](http://www.scons.org/)
+* [Argtable](http://argtable.sourceforge.net/)
 
-* C++-17 ready compiler 
-* CMake 
-* Scons (http://www.scons.org/)
-* Argtable (http://argtable.sourceforge.net/)
+To build, enter `code_for_hypergraphs/` and run
 
-### Building FREIGHT
-
-To build the software, clone this repository, enter the intended code base and run
 ```shell
 ./compile.sh
 ```
 
-Alternatively, you can use the standard CMake build process.
+or use the standard CMake build process.
+The binaries are placed in `code_for_hypergraphs/deploy/`.
 
-The resulting binary is located in the `deploy/` subdirectory within the appropriate code base.       
-The executables *freight_cut* and *freight_con* optimize for cut-net and connectivity, respectively. 
-For partitioning graphs, the corresponding executable is named *freight_graphs*.
+## Running
 
-## Running FREIGHT for hypergraphs
-
-To partition a hypergraph in net-list format using FREIGHT, run
+`freight_cut` and `freight_con` optimize for cut-net and connectivity, respectively.
+To partition a hypergraph in net-list format:
 
 ```shell
-./freight_con <hypergraph filename> --k=<number of blocks> 
-./freight_cut <hypergraph filename> --k=<number of blocks> 
+./freight_con <hypergraph filename> --k=<number of blocks>
+./freight_cut <hypergraph filename> --k=<number of blocks>
 ```
 
-For a complete list of parameters alongside with descriptions, run:
+For the full list of parameters, run `./freight_con --help` or `./freight_cut --help`.
+The hypergraph format is described in
+[code_for_hypergraphs/examples/README.md](code_for_hypergraphs/examples/README.md).
 
-```shell
-./freight_con --help
-./freight_cut --help
+## Citation
+
+If you use this code, please cite the thesis:
+
+```bibtex
+@mastersthesis{Kao2026,
+  author = {Ming-Yang Kao},
+  title  = {A Study on the Weak Penalty Issue in Streaming Hypergraph Partitioning:
+            Focusing on {FREIGHT} Algorithm and the Row-Net Model},
+  school = {National Taiwan University},
+  year   = {2026},
+  doi    = {10.6342/NTU202601724},
+  url    = {https://tdr.lib.ntu.edu.tw/handle/123456789/102680}
+}
 ```
 
-For a characterization of the used hypergraph format, please see [this page](code_for_hypergraphs/examples/README.md).
+and the original FREIGHT paper:
 
-## Running FREIGHT for graphs
-
-To partition a graph in METIS format using FREIGHT, run
-
-```shell
-./freight_graphs <graph filename> --k=<number of blocks> 
+```bibtex
+@InProceedings{EyubovFS23,
+  author    = {Eyubov, Kamal and Fonseca Faraj, Marcelo and Schulz, Christian},
+  title     = {{FREIGHT: Fast Streaming Hypergraph Partitioning}},
+  booktitle = {21st International Symposium on Experimental Algorithms (SEA 2023)},
+  pages     = {15:1--15:16},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {265},
+  publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  year      = {2023},
+  doi       = {10.4230/LIPIcs.SEA.2023.15}
+}
 ```
 
-For a complete list of parameters alongside with descriptions, run:
+## Acknowledgements
 
-```shell
-./freight_graphs --help
-```
+This work builds directly on [FREIGHT](https://github.com/KaHIP/FREIGHT) by
+Kamal Eyubov, Marcelo Fonseca Faraj and Christian Schulz.
+The thesis was supervised by Prof. Kun-Mao Chao at National Taiwan University.
 
-For a description of the graph format, please have a look at the [KaHiP manual](https://github.com/KaHIP/KaHIP/raw/master/manual/kahip.pdf).
+## License
 
-## Licensing
-
-FREIGHT is free software provided under the MIT License.
-
+MIT License. The original FREIGHT code is Copyright (c) 2023 Marcelo Fonseca Faraj;
+the modifications are Copyright (c) 2026 Ming-Yang Kao. See [LICENSE](LICENSE).
