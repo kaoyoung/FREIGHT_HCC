@@ -19,6 +19,8 @@
 #define MIN(A,B) (((A)<(B))?(A):(B))
 #define MAX(A,B) (((A)>(B))?(A):(B))
 
+static int BLOCK_NUMBER = 0;
+
 class vertex_partitioning {
         public:
                 vertex_partitioning(PartitionID k0, PartitionID kf, PartitionID max_blocks, NodeID n_threads, bool given_hierarchy, 
@@ -95,6 +97,11 @@ class vertex_partitioning {
 		vertex_partitioning* original_problem;
 		vertex_partitioning* subproblem_tree_root;
 		floating_block* parent_block;
+
+		// add: swap-and-pop roundrobin array
+        std::vector<PartitionID> active_blocks;
+        int active_count = -1; // -1: not initialized
+        int rr_idx = 0;        // polling index
 };
 
 inline void vertex_partitioning::clear_edgeweight_blocks(std::vector<std::pair<PartitionID,EdgeWeight>> & neighbor_blocks_thread, PartitionID n_elements, int my_thread) {
@@ -171,7 +178,9 @@ inline PartitionID vertex_partitioning::solve_node(LongNodeID curr_node_id, Node
 			case SAMPLING_INACTIVE_LINEAR_COMPLEXITY:
 				decision = solve_linear_complexity(curr_node_id, curr_node_weight, my_thread);
 #pragma omp critical(update_self_sorting_vector)
-				this->sorted_blocks.increment(decision);
+{
+//				this->sorted_blocks.increment(decision);
+}
 				break;
 			case SAMPLING_NEIGHBORS_LINEAR_COMPLEXITY:
 				decision = solve_sampl_neighb_linear_complex(curr_node_id, curr_node_weight, my_thread);
@@ -309,9 +318,9 @@ inline void vertex_partitioning::gothrough_neighborhood(NodeID& decision, float&
 	float score;
 	for (auto id : neighbor_blocks[my_thread]) {
 		auto& block = blocks[id];
-		// if (block.fully_loaded()) {
-		// 	continue;
-		// }
+		if (block.fully_loaded()) {
+			continue;
+		}
 		score = compute_score(block, my_thread);
 		if (score > best) {
 			decision = block.get_block_id();
@@ -321,13 +330,31 @@ inline void vertex_partitioning::gothrough_neighborhood(NodeID& decision, float&
 }
 
 inline void vertex_partitioning::check_best_nonneighbor(NodeID& decision, float& best, int my_thread) {
-	float score;
-	PartitionID id = this->sorted_blocks[0]; // it does not matter whether or not it is a nonneighbor
-	auto& block = blocks[id];
-	score = compute_score(block, my_thread);
-	if (score > best) {
-		decision = block.get_block_id();
-		best = score;
+	PartitionID candidate = INVALID_PARTITION;
+	if (active_count == -1) {
+        active_count = blocks.size();
+        active_blocks.resize(active_count);
+        for (int i = 0; i < active_count; ++i) {
+            active_blocks[i] = i;
+        }
+                rr_idx = 0;
+    }
+
+    // swap and swap
+    while (blocks[active_blocks[rr_idx]].fully_loaded()) {
+        active_blocks[rr_idx] = active_blocks[active_count - 1];
+        active_count--; 
+        if (rr_idx >= active_count) {
+            rr_idx = 0;
+        }
+    }
+
+	candidate = active_blocks[rr_idx];
+
+	if (0 > best) {
+		decision = candidate;
+		best = 0;
+		rr_idx = (rr_idx + 1) % active_count;
 	}
 }
 

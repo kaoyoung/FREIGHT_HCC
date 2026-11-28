@@ -144,7 +144,7 @@ inline float floating_block::get_mult_const() const {
 }
 
 inline float floating_block::get_fennel_obj(int my_thread) {
-	this->result = (this->recompute[my_thread]) ? (0.1+(e_weight[my_thread]))-multiplicative_constant * (alpha_gamma*std::pow(current_weight , gamma-1) ) : this->result;
+	this->result = (this->recompute[my_thread]) ? (0.1+(e_weight[my_thread]))  /*-multiplicative_constant * (alpha_gamma*std::pow(current_weight , gamma-1) )*/ : this->result;
 #ifdef MODE_FREIGHT
 	this->recompute[my_thread] = false;
 #endif
@@ -152,7 +152,7 @@ inline float floating_block::get_fennel_obj(int my_thread) {
 }
 
 inline float floating_block::get_fennel_approx_sqrt_obj(int my_thread) {
-	this->result = (this->recompute[my_thread]) ? (0.1+(e_weight[my_thread]))-multiplicative_constant * (alpha_gamma*random_functions::approx_sqrt(current_weight) ) : this->result;
+	this->result = (this->recompute[my_thread]) ? (0.1+(e_weight[my_thread])) /*-multiplicative_constant * (alpha_gamma*random_functions::approx_sqrt(current_weight) )*/ : this->result;
 #ifdef MODE_FREIGHT
 	this->recompute[my_thread] = false;
 #endif

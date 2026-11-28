@@ -80,7 +80,20 @@ int main(int argn, char **argv) {
                                         is_graph_weighted, 
                                         suppress_output, recursive); 
 
-		config.fennel_gamma = 2;
+
+		config.fennel_gamma = 0;
+/*
+	std::ofstream outfile("gamma_test.txt", std::ios::app);
+	if(outfile.is_open()){
+		outfile << "gamma is: " << config.fennel_gamma << std::endl;
+		outfile << "alpha_gamma is: " << config.fennel_alpha_gamma << std::endl;
+		outfile.close();
+	}
+	else{
+		std::cout << "Error could not open gamma_test.txt" << std::endl;
+	}
+*/	
+
 
         if(ret_code) {
                 return 0;
@@ -203,7 +216,7 @@ int main(int argn, char **argv) {
 	// write the partition to the disc 
 	std::stringstream filename;
 	if(!config.filename_output.compare("")) {
-		filename << "tmppartition" << extract_name(argv[0], argv[1]) << config.k << "_gamma_" << config.fennel_gamma;
+		filename << "tmppartition" << extract_name(argv[0], argv[1]) << config.k << "_gamma_" << config.fennel_gamma << "_seed_" << config.seed;
 	} else {
 		filename << config.filename_output;
 	}

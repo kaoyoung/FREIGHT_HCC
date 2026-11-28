@@ -20,7 +20,7 @@ BIN_CUT="./deploy/freight_cut"
 for prefix in com_friend uk-2005 sk-2005 RHG1 RHG2; do
     for op in con cut; do
         for k in "${K_VALUES[@]}"; do
-            touch "${prefix}_${op}_k${k}"
+            touch "${prefix}_${op}_k${k}_11"
         done
     done
 done
@@ -36,7 +36,7 @@ run_one_set () {
     for k in "${K_VALUES[@]}"; do        
         echo "Running $op on $prefix with k=$k ..."
             
-        "$bin" "$input" --k="$k"  > "${prefix}_${op}_k${k}"
+        "$bin" "$input" --k="$k"  > "${prefix}_${op}_k${k}_11"
     done
 
 }
